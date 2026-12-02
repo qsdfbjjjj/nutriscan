@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'core/di/injector.dart';
 import 'core/router/app_router.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/auth/auth_cubit.dart';
 import 'presentation/favorites/favorites_cubit.dart';
@@ -45,17 +46,63 @@ class _NutriScanAppState extends State<NutriScanApp> {
             create: (_) => sl<HistoryCubit>()..load(),
           ),
         ],
-        child: Consumer<SettingsProvider>(
-          builder: (context, settings, _) => MaterialApp.router(
-            title: 'NutriScan',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: settings.themeMode,
-            routerConfig: _router,
+        child: _AuthSideEffects(
+          child: Consumer<SettingsProvider>(
+            builder: (context, settings, _) => MaterialApp.router(
+              title: 'NutriScan',
+              debugShowCheckedModeBanner: false,
+              scaffoldMessengerKey: scaffoldMessengerKey,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: settings.themeMode,
+              routerConfig: _router,
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Что делать при входе и выходе: синхронизировать избранное с Firestore
+/// и включить push-уведомления.
+class _AuthSideEffects extends StatefulWidget {
+  const _AuthSideEffects({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_AuthSideEffects> createState() => _AuthSideEffectsState();
+}
+
+class _AuthSideEffectsState extends State<_AuthSideEffects> {
+  PushNotificationService? get _push =>
+      sl.isRegistered<PushNotificationService>() ? sl<PushNotificationService>() : null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Пользователь мог уже быть залогинен с прошлого запуска.
+    if (context.read<AuthCubit>().state.isAuthenticated) _onSignedIn();
+  }
+
+  void _onSignedIn() {
+    context.read<FavoritesCubit>().syncWithCloud();
+    _push?.start();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (prev, next) => prev.isAuthenticated != next.isAuthenticated,
+      listener: (context, state) {
+        if (state.isAuthenticated) {
+          _onSignedIn();
+        } else {
+          _push?.stop();
+        }
+      },
+      child: widget.child,
     );
   }
 }

@@ -28,12 +28,14 @@
 
 | Экран | Что делает |
 |---|---|
-| Вход | Имя и email, валидация формы (на неделе 8 — Firebase Auth) |
-| Главная | Приветствие, ввод штрихкода, примеры казахстанских продуктов, «Популярное в Казахстане», статистика, недавние |
+| Вход | Email и пароль, регистрация, вход через Google (Firebase Auth) |
+| Сканер | Камера распознаёт штрихкод EAN-13/EAN-8/UPC и открывает карточку |
+| Главная | Приветствие, кнопка сканера, ввод штрихкода, примеры казахстанских продуктов, «Популярное в Казахстане», статистика, недавние |
 | Поиск | Поиск по названию, фильтр «Только Казахстан», debounce, pull-to-refresh, бесконечная прокрутка |
 | Карточка продукта | Фото, Nutri-Score, КБЖУ на 100 г, аллергены, состав, «в избранное» |
 | Избранное и история | Две вкладки, работают без интернета |
-| Настройки | Тема, язык, аккаунт, выход |
+| Магазины рядом | Google Maps: продуктовые магазины вокруг пользователя, список по расстоянию |
+| Настройки | Тема, язык, аккаунт, устройство (Platform Channel), Crashlytics, выход |
 | Демо состояния | setState → InheritedWidget → Provider (неделя 3) |
 
 ## Архитектура
@@ -119,15 +121,76 @@ JSON разбирается вручную (`ProductModel`), а не через 
 (планшет, альбомная ориентация) — боковая `NavigationRail`, списки становятся сеткой,
 а карточка продукта — двухколоночной.
 
-## Тесты
+## Firebase (неделя 8)
+
+- **Authentication** — email/пароль (с регистрацией) и Google (`FirebaseAuthRepository`).
+  На Android — `google_sign_in`, в браузере — всплывающее окно `signInWithPopup`.
+- **Cloud Firestore** — избранное в `users/{uid}/favorites/{barcode}`, синхронизация
+  с Hive при входе (`FavoritesCubit.syncWithCloud`). Локальная копия остаётся — offline-first.
+- **Security Rules** — `firestore.rules`: пользователь читает и пишет только свои документы.
+- **Cloud Messaging** — `PushNotificationService`: разрешение, токен сохраняется в Firestore,
+  сообщения при открытом приложении показываются SnackBar, в фоне — системным уведомлением.
+
+Если Firebase не настроен (нет `firebase_options.dart`), приложение не падает:
+DI подставляет `LocalAuthRepository` и `NoopUserDataRepository` — те же интерфейсы домена.
+Так работают запуск в Chrome без ключей, тесты и CI.
+
+## Карта и геолокация (неделя 9)
+
+Вкладка **«Магазины»**: где купить и проверить продукт — продуктовые магазины рядом.
+
+- геопозиция — `geolocator` с запросом разрешения (`LocationDataSource`);
+- магазины — открытый **Overpass API** (OpenStreetMap), сортировка по расстоянию (гаверсинус);
+- **Google Maps** — маркеры с информационными окнами, кнопка «моё местоположение»;
+- отказ в разрешении или выключенная геолокация не ломают экран: показывается центр Алматы
+  и плашка с причиной и кнопкой «Настройки».
+
+## Производительность (неделя 10)
+
+- списки — `ListView.builder` / `GridView.builder`, пагинация поиска (бесконечная прокрутка);
+- изображения — `cached_network_image` с `memCacheWidth`: фото декодируются в размере миниатюры,
+  а не 1000+ px исходника;
+- `const`-виджеты, `context.select` для точечных перерисовок, BLoC пересобирает только `BlocBuilder`.
+
+Профилирование: `flutter run --profile` → DevTools → Performance и Memory, прокрутка поиска
+«молоко» на 5 страниц. Скриншоты «до/после» — в `docs/devtools/` (см. docs/SETUP_RU.md, шаг 6).
+
+## Нативные возможности (неделя 11)
+
+- **Камера** — `mobile_scanner` (ML Kit): EAN-13, EAN-8, UPC, фонарик, смена камеры.
+- **Собственный Platform Channel** `com.nutriscan/device` — Kotlin в `MainActivity.kt`
+  (`getDeviceInfo`, `getBatteryLevel`), Dart в `DeviceInfoChannel`. Показывается в настройках.
+  На платформах без реализации канал возвращает `null` (MissingPluginException обработан).
+
+## CI/CD (неделя 12)
+
+`.github/workflows/ci.yml` на каждый push: `pub get` → `dart format` → `flutter analyze` →
+`flutter test --coverage` (порог 40 %) → `flutter build apk --obfuscate` → APK и отчёт
+о покрытии как артефакты пайплайна.
+
+## Тесты (неделя 13)
 
 ```bash
-flutter test
+flutter test --coverage        # unit + widget, отчёт coverage/lcov.info
+flutter test integration_test  # сквозной сценарий на устройстве/эмуляторе
 ```
 
-- unit: разбор JSON, offline-логика репозитория (mocktail);
-- BLoC: состояния поиска, пагинация (bloc_test);
-- widget: валидация формы входа, значок Nutri-Score.
+`COVERAGE.bat` считает процент покрытия.
+
+- unit: разбор JSON, offline-логика репозитория, Overpass и расстояния, локальная авторизация,
+  Platform Channel (мок `MethodChannel`);
+- BLoC/Cubit (bloc_test + mocktail): поиск, авторизация, карточка продукта, избранное с облаком, магазины;
+- widget: вход/регистрация/ошибки/Google, секция устройства, значок Nutri-Score;
+- integration: вход → штрихкод → карточка → в избранное → вкладка «Избранное».
+
+## Публикация (неделя 14)
+
+- подпись — `android/key.properties` + keystore (не в git), `BUILD_RELEASE.bat`
+  собирает AAB и APK с `--obfuscate --split-debug-info`, R8 и сжатием ресурсов;
+- иконка и splash — `flutter_launcher_icons`, `flutter_native_splash` (`assets/icon/`);
+- **Crashlytics** — ошибки Flutter и платформы; в настройках кнопки «тестовый отчёт» и «тестовое падение»;
+- материалы для магазина — `docs/store/` (описание, политика конфиденциальности),
+  шаги для App Store — `docs/app_store.md`.
 
 ## Запуск
 
@@ -148,10 +211,11 @@ Windows: проект лежит в `C:\src\nutriscan` (в пути не дол�
 - [x] Неделя 5 — REST API (dio), JSON, loading / error / empty, debounce, pull-to-refresh
 - [x] Неделя 6 — SharedPreferences, Hive, offline-first
 - [x] Неделя 7 — GoRouter, вложенная навигация, redirect, адаптивная вёрстка
-- [ ] Неделя 8 — Firebase: Auth, Firestore, push
-- [ ] Неделя 9 — Google Maps: магазины рядом
-- [ ] Неделя 10 — производительность, DevTools
-- [ ] Неделя 11 — камера (сканер штрихкодов), Platform Channel на Kotlin
-- [ ] Неделя 12 — CI/CD (GitHub Actions)
-- [ ] Неделя 13 — тесты, покрытие > 40 %
-- [ ] Неделя 14 — release-сборка, Crashlytics
+- [x] Неделя 8 — Firebase: Auth (email + Google), Firestore, Security Rules, push
+- [x] Неделя 9 — Google Maps и геопозиция: магазины рядом
+- [x] Неделя 10 — производительность (скриншоты DevTools — docs/devtools/)
+- [x] Неделя 11 — камера (сканер штрихкодов), Platform Channel на Kotlin
+- [x] Неделя 12 — CI/CD (GitHub Actions)
+- [x] Неделя 13 — unit, widget, integration-тесты, покрытие > 40 %
+- [x] Неделя 14 — подписанная release-сборка, Crashlytics, материалы для Google Play
+- [ ] Неделя 15–16 — презентация и защита

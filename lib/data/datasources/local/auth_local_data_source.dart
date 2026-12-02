@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../domain/entities/app_user.dart';
 
-/// Хранит вошедшего пользователя в SharedPreferences.
+/// Хранит вошедшего пользователя в SharedPreferences (локальный режим без Firebase).
 class AuthLocalDataSource {
   AuthLocalDataSource(this._prefs);
 
@@ -15,7 +15,7 @@ class AuthLocalDataSource {
     final name = _prefs.getString(_nameKey);
     final email = _prefs.getString(_emailKey);
     if (name == null || email == null) return null;
-    return AppUser(name: name, email: email);
+    return AppUser(id: email, name: name, email: email);
   }
 
   Future<void> saveUser(AppUser user) async {

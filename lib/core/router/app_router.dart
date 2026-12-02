@@ -12,6 +12,9 @@ import '../../presentation/home/home_shell.dart';
 import '../../presentation/home/popular_cubit.dart';
 import '../../presentation/product/product_cubit.dart';
 import '../../presentation/product/product_screen.dart';
+import '../../presentation/scanner/scanner_screen.dart';
+import '../../presentation/stores/stores_cubit.dart';
+import '../../presentation/stores/stores_screen.dart';
 import '../../presentation/search/search_bloc.dart';
 import '../../presentation/search/search_screen.dart';
 import '../../presentation/settings/settings_screen.dart';
@@ -24,6 +27,8 @@ abstract final class Routes {
   static const home = '/home';
   static const search = '/search';
   static const favorites = '/favorites';
+  static const stores = '/stores';
+  static const scan = '/scan';
   static const settings = '/settings';
   static const stateDemo = '/settings/state-demo';
 
@@ -66,6 +71,12 @@ GoRouter createRouter(AuthCubit authCubit) {
           );
         },
       ),
+      GoRoute(
+        path: Routes.scan,
+        name: 'scan',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ScannerScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),
@@ -100,6 +111,18 @@ GoRouter createRouter(AuthCubit authCubit) {
                 path: Routes.favorites,
                 name: 'favorites',
                 builder: (context, state) => const FavoritesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.stores,
+                name: 'stores',
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<StoresCubit>()..load(),
+                  child: const StoresScreen(),
+                ),
               ),
             ],
           ),

@@ -24,6 +24,7 @@ class HomeShell extends StatelessWidget {
       (Icons.home_outlined, Icons.home, s.home),
       (Icons.search, Icons.manage_search, s.search),
       (Icons.star_outline, Icons.star, s.favorites),
+      (Icons.map_outlined, Icons.map, s.stores),
       (Icons.settings_outlined, Icons.settings, s.settings),
     ];
 

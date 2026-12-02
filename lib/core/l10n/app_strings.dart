@@ -19,6 +19,7 @@ class AppStrings {
   String get search => _t('Поиск', 'Search');
   String get favorites => _t('Избранное', 'Favorites');
   String get history => _t('История', 'History');
+  String get stores => _t('Магазины', 'Stores');
   String get settings => _t('Настройки', 'Settings');
 
   // Вход
@@ -32,6 +33,29 @@ class AppStrings {
   String get signOut => _t('Выйти', 'Sign out');
   String get nameRequired => _t('Введите имя', 'Enter your name');
   String get emailInvalid => _t('Введите корректный email', 'Enter a valid email');
+  String get password => _t('Пароль', 'Password');
+  String get passwordShort =>
+      _t('Пароль — не меньше 6 символов', 'Password must be at least 6 characters');
+  String get register => _t('Зарегистрироваться', 'Create account');
+  String get signInGoogle => _t('Войти через Google', 'Continue with Google');
+  String get noAccount => _t('Нет аккаунта? Регистрация', 'No account? Sign up');
+  String get haveAccount => _t('Уже есть аккаунт? Войти', 'Have an account? Sign in');
+
+  String authError(String code) => switch (code) {
+        'invalid-email' => emailInvalid,
+        'user-not-found' || 'wrong-password' || 'invalid-credential' =>
+          _t('Неверный email или пароль', 'Wrong email or password'),
+        'email-already-in-use' =>
+          _t('Этот email уже зарегистрирован', 'This email is already registered'),
+        'weak-password' => passwordShort,
+        'network-request-failed' => networkError,
+        'too-many-requests' =>
+          _t('Слишком много попыток, подождите', 'Too many attempts, try later'),
+        'google-unavailable' => _t(
+            'Вход через Google работает после настройки Firebase',
+            'Google sign-in requires Firebase setup'),
+        _ => _t('Не удалось войти, попробуйте ещё раз', 'Sign-in failed, try again'),
+      };
 
   // Главная
   String hello(String name) => _t('Привет, $name!', 'Hi, $name!');
@@ -45,9 +69,18 @@ class AppStrings {
       _t('Вы ещё ничего не смотрели', 'You have not viewed anything yet');
   String get scannedCount => _t('Просмотрено', 'Viewed');
   String get favoritesCount => _t('В избранном', 'Favorites');
-  String get scannerSoon =>
-      _t('Сканер камерой появится на неделе 11, пока введите штрихкод вручную',
-          'Camera scanner is coming in week 11, enter the barcode manually for now');
+  String get scan => _t('Сканировать', 'Scan');
+  String get scanTitle => _t('Сканер штрихкода', 'Barcode scanner');
+  String get scanHint =>
+      _t('Наведите камеру на штрихкод продукта', 'Point the camera at the barcode');
+  String get torch => _t('Фонарик', 'Torch');
+  String get switchCamera => _t('Сменить камеру', 'Switch camera');
+  String get cameraError => _t(
+      'Камера недоступна. Разрешите доступ к камере или введите штрихкод вручную',
+      'Camera unavailable. Allow camera access or enter the barcode manually');
+  String get scannerHint =>
+      _t('Или отсканируйте штрихкод камерой — кнопка справа вверху',
+          'Or scan the barcode with the camera — button at the top right');
 
   String get popularKz => _t('Популярное в Казахстане', 'Popular in Kazakhstan');
   String get popularKzHint =>
@@ -108,6 +141,39 @@ class AppStrings {
   String get aboutText =>
       _t('Данные: Open Food Facts (открытая база продуктов)',
           'Data: Open Food Facts (open food database)');
+
+  // Магазины (карта)
+  String get storesNearby => _t('Магазины рядом', 'Stores nearby');
+  String get noStores => _t('Рядом не найдено продуктовых магазинов', 'No grocery stores nearby');
+  String get mapUnsupported => _t(
+      'Карта доступна на Android, iOS и в браузере',
+      'The map is available on Android, iOS and web');
+  String get openSettings => _t('Настройки', 'Settings');
+  String locationError(String code) => switch (code) {
+        'disabled' => _t('Геолокация выключена — показан центр Алматы',
+            'Location is off — showing central Almaty'),
+        'denied' || 'deniedForever' => _t(
+            'Нет доступа к геопозиции — показан центр Алматы',
+            'No location permission — showing central Almaty'),
+        _ => _t('Не удалось определить местоположение — показан центр Алматы',
+            'Could not get location — showing central Almaty'),
+      };
+
+  // Устройство и Crashlytics
+  String get device => _t('Устройство (Platform Channel)', 'Device (Platform Channel)');
+  String get battery => _t('Заряд батареи', 'Battery');
+  String get deviceUnavailable => _t(
+      'Доступно только на Android (собственный MethodChannel на Kotlin)',
+      'Android only (custom Kotlin MethodChannel)');
+  String get crashlytics => 'Crashlytics';
+  String get crashTest => _t('Отправить тестовый отчёт', 'Send test report');
+  String get crashSent => _t('Отчёт отправлен в Crashlytics', 'Report sent to Crashlytics');
+  String get crashForce => _t('Тестовое падение приложения', 'Force test crash');
+  String get firebaseOff => _t(
+      'Firebase не настроен — локальный режим (см. docs/SETUP_RU.md)',
+      'Firebase is not configured — local mode');
+  String get cloudSync =>
+      _t('Избранное синхронизируется через Firestore', 'Favorites sync via Firestore');
 
   // Общие состояния
   String get retry => _t('Повторить', 'Retry');

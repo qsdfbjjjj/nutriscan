@@ -39,9 +39,13 @@ if (Test-Path $zip) {
     Remove-Item $zip
 }
 
+# Файлы, удалённые при обновлении
+$obsolete = Join-Path $Project 'lib\data\repositories\auth_repository_impl.dart'
+if (Test-Path $obsolete) { Remove-Item $obsolete }
+
 $pub     = Run 'flutter pub get' { flutter pub get }
 $analyze = Run 'flutter analyze' { flutter analyze --no-fatal-infos }
-$test    = Run 'flutter test' { flutter test }
+$test    = Run 'flutter test' { flutter test --coverage }
 
 if ($pub -eq 0 -and $analyze -eq 0 -and $test -eq 0) {
     Write-Host "`nВСЁ ХОРОШО: анализ и тесты прошли." -ForegroundColor Green

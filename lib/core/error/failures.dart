@@ -23,3 +23,18 @@ class NotFoundFailure extends Failure {
 class ServerFailure extends Failure {
   const ServerFailure([super.details]);
 }
+
+/// Ошибка входа/регистрации. [code] — код Firebase (wrong-password, email-already-in-use…).
+class AuthFailure extends Failure {
+  const AuthFailure(this.code, [super.details]);
+
+  final String code;
+}
+
+/// Нет разрешения на геолокацию или она выключена.
+class LocationFailure extends Failure {
+  const LocationFailure(this.code, [super.details]);
+
+  /// disabled | denied | deniedForever
+  final String code;
+}

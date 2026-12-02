@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/router/app_router.dart';
 import '../auth/auth_cubit.dart';
+import 'device_section.dart';
 import 'settings_provider.dart';
 
 /// Настройки: тема и язык (Provider + SharedPreferences), аккаунт, демо недели 3.
@@ -100,8 +101,11 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
+              _Header(s.device),
+              const DeviceSection(),
+              const SizedBox(height: 24),
               _Header(s.about),
-              Text('NutriScan 1.0.0\n${s.aboutText}', style: theme.textTheme.bodyMedium),
+              Text('NutriScan 1.1.0\n${s.aboutText}', style: theme.textTheme.bodyMedium),
             ],
           ),
         ),

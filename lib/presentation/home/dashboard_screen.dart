@@ -56,7 +56,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final favoritesCount = context.select((FavoritesCubit c) => c.state.length);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('NutriScan')),
+      appBar: AppBar(
+        title: const Text('NutriScan'),
+        actions: [
+          IconButton(
+            key: const Key('scan_button'),
+            tooltip: s.scan,
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => context.push(Routes.scan),
+          ),
+        ],
+      ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -126,7 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          s.scannerSoon,
+                          s.scannerHint,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),

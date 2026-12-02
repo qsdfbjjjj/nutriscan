@@ -57,6 +57,9 @@ class ProductImage extends StatelessWidget {
       child: Icon(Icons.fastfood_outlined, color: scheme.outline, size: size * 0.45),
     );
     final imageUrl = url;
+    // Неделя 10: декодируем картинку в размере миниатюры, а не исходном
+    // (фото Open Food Facts бывают 1000+ px) — в разы меньше памяти в списках.
+    final cacheSize = (size * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: imageUrl == null
@@ -77,6 +80,8 @@ class ProductImage extends StatelessWidget {
               width: size,
               height: size,
               fit: BoxFit.cover,
+              memCacheWidth: cacheSize,
+              fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, _) => placeholder,
               errorWidget: (_, _, _) => placeholder,
             ),
