@@ -1,0 +1,135 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nutriscan/core/error/failures.dart';
+import 'package:nutriscan/core/l10n/app_strings.dart';
+
+List<String> _all(AppStrings s) => [
+  s.home,
+  s.search,
+  s.favorites,
+  s.history,
+  s.stores,
+  s.settings,
+  s.loginTitle,
+  s.loginSubtitle,
+  s.name,
+  s.email,
+  s.signIn,
+  s.signOut,
+  s.nameRequired,
+  s.emailInvalid,
+  s.password,
+  s.passwordShort,
+  s.register,
+  s.signInGoogle,
+  s.noAccount,
+  s.haveAccount,
+  s.barcodeHint,
+  s.barcodeInvalid,
+  s.open,
+  s.tryExamples,
+  s.recent,
+  s.noRecent,
+  s.scannedCount,
+  s.favoritesCount,
+  s.scan,
+  s.scanTitle,
+  s.scanHint,
+  s.torch,
+  s.switchCamera,
+  s.cameraError,
+  s.scannerHint,
+  s.popularKz,
+  s.popularKzHint,
+  s.popularError,
+  s.madeInKz,
+  s.searchHint,
+  s.searchStart,
+  s.nothingFound,
+  s.nothingFoundKz,
+  s.kzOnly,
+  s.offlineData,
+  s.product,
+  s.noName,
+  s.nutritionPer100,
+  s.kcal,
+  s.proteins,
+  s.fat,
+  s.carbs,
+  s.sugars,
+  s.salt,
+  s.noNutrition,
+  s.allergens,
+  s.noAllergens,
+  s.ingredients,
+  s.noIngredients,
+  s.nutriScore,
+  s.noScore,
+  s.addedToFavorites,
+  s.removedFromFavorites,
+  s.noFavorites,
+  s.noHistory,
+  s.clearHistory,
+  s.theme,
+  s.themeSystem,
+  s.themeLight,
+  s.themeDark,
+  s.language,
+  s.account,
+  s.stateDemo,
+  s.stateDemoSubtitle,
+  s.about,
+  s.aboutText,
+  s.storesNearby,
+  s.noStores,
+  s.mapUnsupported,
+  s.openSettings,
+  s.device,
+  s.battery,
+  s.deviceUnavailable,
+  s.crashlytics,
+  s.crashTest,
+  s.crashSent,
+  s.crashForce,
+  s.firebaseOff,
+  s.cloudSync,
+  s.retry,
+  s.notFound,
+  s.networkError,
+  s.serverError,
+  s.hello('Аня'),
+  for (final c in [
+    'invalid-email',
+    'user-not-found',
+    'email-already-in-use',
+    'weak-password',
+    'network-request-failed',
+    'too-many-requests',
+    'google-unavailable',
+    'other',
+  ])
+    s.authError(c),
+  for (final c in ['disabled', 'denied', 'other']) s.locationError(c),
+  s.failure(const NotFoundFailure()),
+  s.failure(const NetworkFailure()),
+  s.failure(const ServerFailure()),
+];
+
+void main() {
+  test('все строки на русском и английском не пустые', () {
+    final ru = _all(const AppStrings('ru'));
+    final en = _all(const AppStrings('en'));
+    expect(ru.every((e) => e.isNotEmpty), isTrue);
+    expect(en.every((e) => e.isNotEmpty), isTrue);
+    expect(ru, isNot(equals(en)));
+  });
+
+  test('переводы выбираются по коду языка', () {
+    expect(const AppStrings('ru').home, 'Главная');
+    expect(const AppStrings('en').home, 'Home');
+    expect(const AppStrings('en').hello('Bob'), 'Hi, Bob!');
+    expect(
+      const AppStrings('ru').failure(const NotFoundFailure()),
+      'Продукт не найден',
+    );
+  });
+}
